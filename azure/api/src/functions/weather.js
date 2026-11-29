@@ -13,6 +13,33 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const DEFAULT_LAT = 36.12215;
 const DEFAULT_LNG = -115.16981;
+const VENUE_COORDS = [
+  ["The Venetian", 36.12215, -115.16981],
+  ["Caesars Forum", 36.11837, -115.16628],
+  ["Caesars Palace", 36.11601, -115.17474],
+  ["MGM Grand", 36.10228, -115.16579],
+  ["Wynn", 36.12655, -115.16455],
+  ["Encore", 36.12971, -115.16441],
+  ["Allegiant Stadium", 36.09086, -115.18313],
+];
+
+function locationLabel(lat, lng) {
+  let best = "";
+  let bestKm = Infinity;
+  for (const [name, vlat, vlng] of VENUE_COORDS) {
+    const dLat = (lat - vlat) * 111.32;
+    const dLng = (lng - vlng) * 111.32 * Math.cos((vlat * Math.PI) / 180);
+    const km = Math.hypot(dLat, dLng);
+    if (km < bestKm) {
+      bestKm = km;
+      best = name;
+    }
+  }
+  if (bestKm <= 1.2) return best;
+  if (lat >= 35.9 && lat <= 36.35 && lng >= -115.35 && lng <= -114.95) return "Las Vegas, NV";
+  return "Your location";
+}
+
 
 function num(v) {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -125,7 +152,7 @@ app.http("weather", {
         configured: true,
         ok: Boolean(current || days.length),
         source: "The Weather Company",
-        location: "Las Vegas, NV",
+        location: locationLabel(lat, lng),
         current,
         days,
         fetchedAt: new Date().toISOString(),

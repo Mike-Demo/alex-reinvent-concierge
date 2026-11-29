@@ -402,6 +402,15 @@ async function loadWeather() {
     const src = document.getElementById("weather-src");
     if (!card || !now || !days || !data.current) return;
     const c = data.current;
+    const title = document.getElementById("weather-title");
+    if (title) {
+      title.textContent =
+        data.location === "Your location"
+          ? "Weather where you are"
+          : data.location === "Las Vegas, NV"
+            ? "Las Vegas weather"
+            : `${data.location} weather`;
+    }
     now.innerHTML = `<strong>${c.tempF}\u00b0F</strong> ${esc(c.phrase)} \u00b7 feels like ${c.feelsLikeF}\u00b0 \u00b7 humidity ${c.humidity}% \u00b7 wind ${esc(c.windDir)} ${c.windMph} mph`;
     days.innerHTML = (data.days || []).map((d) => `<div class="weather-day"><div class="wd-dow">${esc(d.dow)}</div><div class="wd-temps">${d.hiF}\u00b0 / ${d.loF}\u00b0</div><div class="wd-phrase">${esc(d.phrase)}</div>${d.precipChance != null ? `<div class="wd-pop">${d.precipChance}% precip</div>` : ""}</div>`).join("");
     if (src) src.textContent = "Live from The Weather Company \u00b7 updated " + new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
