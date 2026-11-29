@@ -841,7 +841,7 @@ function handleShowSocialFeed(args) {
   return { ok: true, feed, message: `The Social tab is on screen with the ${names[feed]} feed open and highlighted.` };
 }
 function handleNavigateView(args) {
-  const view = ["talk", "map", "agenda", "near", "social"].includes(args.view) ? args.view : "talk";
+  const view = ["talk", "chat", "map", "agenda", "near", "social"].includes(args.view) ? args.view : "talk";
   switchView(view);
   if (view === "near" && !state.userLoc) {
     return { ok: true, view, message: "Near view opened, but the visitor has not shared their location yet. Remind them to tap the Share my location button so the list can sort by distance." };
