@@ -13,7 +13,7 @@
  *
  * IMPORTANT: bump VERSION on every publish, or returning visitors keep
  * the previous build's cache-first assets. */
-const VERSION = "pc-20261129-5";
+const VERSION = "pc-20261129-6";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const TILES = `${VERSION}-tiles`;
@@ -28,6 +28,9 @@ const PRECACHE = [
   "/events.json",
   "/manifest.webmanifest",
   "/icon.jpg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/apple-touch-icon.png",
   "/licenses.html",
 ];
 

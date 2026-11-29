@@ -7,6 +7,12 @@
 <meta name="description" content="Alex Rivers is a face-and-voice AWS re:Invent 2026 concierge: agenda, side events, sponsors, maps, walking directions, and partnership introductions.">
 <meta name="theme-color" content="#0f1226">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alex Concierge">
 <link rel="preconnect" href="https://ka-p.webawesome.com">
 <link rel="preconnect" href="https://kit.fontawesome.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +28,22 @@
 <script type="module" src="https://ka-p.webawesome.com/kit/e0016c056fab4db2/webawesome@3.15.0/webawesome.loader.js" data-fa-kit-code="dd250ad4bd"></script>
 </head>
 <body>
+<div id="boot-screen" role="status" aria-label="Loading the concierge">
+  <img class="boot-icon" src="icons/icon-192.png" alt="">
+  <div class="boot-name">Alex Rivers</div>
+  <div class="boot-sub">AWS re:Invent 2026 Concierge</div>
+  <div class="boot-bar"><span></span></div>
+  <div class="boot-note">Warming up your concierge&hellip;</div>
+</div>
+<script>
+setTimeout(function () {
+  var b = document.getElementById("boot-screen");
+  if (b && !b.classList.contains("is-done")) {
+    b.classList.add("is-done");
+    setTimeout(function () { b.remove(); }, 700);
+  }
+}, 6000);
+</script>
 <header class="app-header">
   <div class="brand">
     <img class="brand-avatar" src="icon.jpg" alt="Alex Rivers avatar">

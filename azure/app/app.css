@@ -258,3 +258,15 @@ wa-switch:not(:defined), wa-details:not(:defined) { visibility: hidden; }
 .chat-composer { display: flex; gap: 8px; margin-top: 6px; }
 .chat-composer input { flex: 1; }
 .chat-empty { text-align: center; padding: 18px 8px; }
+
+/* ---- boot / loading screen ---- */
+#boot-screen { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(120% 90% at 50% 0%, #1b1040 0%, #0f1226 55%, #090b1a 100%); color: #f2f3ff; text-align: center; padding: 24px; transition: opacity .5s ease, visibility .5s; }
+#boot-screen.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot-icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 0 0 2px rgba(0, 240, 255, .55), 0 12px 40px rgba(199, 36, 255, .35); }
+.boot-name { font-size: 28px; font-weight: 700; letter-spacing: .2px; margin-top: 10px; }
+.boot-sub { color: #b9bce0; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+.boot-bar { width: 168px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; margin-top: 18px; }
+.boot-bar span { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(90deg, #00f0ff, #c724ff); animation: boot-slide 1.15s ease-in-out infinite; }
+@keyframes boot-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(280%); } }
+.boot-note { color: #8f93b8; font-size: 13px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .boot-bar span { animation: none; width: 100%; } }

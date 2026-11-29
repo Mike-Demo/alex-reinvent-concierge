@@ -1132,6 +1132,13 @@ const alexRestartBtn = document.getElementById("alex-restart-btn");
 if (alexRestartBtn) alexRestartBtn.addEventListener("click", restartAlex);
 initAlex();
 
+function hideBootScreen() {
+  const b = document.getElementById("boot-screen");
+  if (!b || b.classList.contains("is-done")) return;
+  b.classList.add("is-done");
+  setTimeout(() => b.remove(), 650);
+}
+
 // --------------------------------------------------------------- boot -----
 (async function boot() {
   try {
@@ -1164,4 +1171,5 @@ initAlex();
   renderNear();
   loadFeeds(); loadWeather();
   setTimeout(loadCatalog, 2500); // idle preload of the full session catalog
+  hideBootScreen();
 })();
