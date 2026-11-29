@@ -1059,7 +1059,7 @@ function initAlex() {
   try {
     pending = window.napsterCompanionApiSDK.init(getToken, {
       layout: { type: "inline", mountContainer: "#omniagent-mount" },
-      style: { view: "silhouette", className: "omniagent-sdk-root" },
+      style: { className: "omniagent-sdk-root" },
       onData: handleData,
       onAvatarReady: (isReady) => { if (isReady) { console.log("[concierge] session live"); setAlexStatus("Live"); } },
       onError: (error) => {
