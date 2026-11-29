@@ -390,6 +390,26 @@ function feedPostHtml(p) {
           <div class="fp-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">View post</a></div>
         </div>`;
 }
+async function loadWeather() {
+  try {
+    const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
+    const res = await fetch("api/weather" + loc);
+    const data = await res.json();
+    if (!data.configured || !data.ok) return; // card stays hidden until the key is live
+    const card = document.getElementById("weather-card");
+    const now = document.getElementById("weather-now");
+    const days = document.getElementById("weather-days");
+    const src = document.getElementById("weather-src");
+    if (!card || !now || !days || !data.current) return;
+    const c = data.current;
+    now.innerHTML = `<strong>${c.tempF}\u00b0F</strong> ${esc(c.phrase)} \u00b7 feels like ${c.feelsLikeF}\u00b0 \u00b7 humidity ${c.humidity}% \u00b7 wind ${esc(c.windDir)} ${c.windMph} mph`;
+    days.innerHTML = (data.days || []).map((d) => `<div class="weather-day"><div class="wd-dow">${esc(d.dow)}</div><div class="wd-temps">${d.hiF}\u00b0 / ${d.loF}\u00b0</div><div class="wd-phrase">${esc(d.phrase)}</div>${d.precipChance != null ? `<div class="wd-pop">${d.precipChance}% precip</div>` : ""}</div>`).join("");
+    if (src) src.textContent = "Live from The Weather Company \u00b7 updated " + new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    card.hidden = false;
+  } catch {
+    /* weather is optional */
+  }
+}
 async function loadFeeds() {
   try {
     const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
@@ -494,7 +514,7 @@ function commitGpsLocation(s, announce) {
   markUser();
   renderAgenda();
   renderNear();
-  if (announce) loadFeeds();
+  if (announce) loadFeeds(); loadWeather();
 }
 function onGpsFix(pos) {
   const { latitude, longitude, accuracy } = pos.coords;
@@ -599,7 +619,7 @@ function setVenueLocation(v) {
   markUser();
   renderAgenda();
   renderNear();
-  loadFeeds();
+  loadFeeds(); loadWeather();
 }
 async function ipHint() {
   try {
@@ -1045,6 +1065,6 @@ initAlex();
   renderNotes();
   renderAgenda();
   renderNear();
-  loadFeeds();
+  loadFeeds(); loadWeather();
   setTimeout(loadCatalog, 2500); // idle preload of the full session catalog
 })();

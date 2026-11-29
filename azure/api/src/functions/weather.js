@@ -1,0 +1,136 @@
+/**
+ * GET|POST /api/weather — Las Vegas weather from The Weather Company
+ * (api.weather.com v3). Azure Functions (Node.js v4) port of the
+ * SpaceFast functions/api/weather.ts — behavior and JSON shape preserved.
+ *
+ * Key: the app setting WEATHER_API_KEY. Without it the endpoint answers
+ * { configured: false } and the UI hides its card. Location comes from
+ * ?lat=&lng= or a JSON POST body, defaulting to The Venetian.
+ */
+const { app } = require("@azure/functions");
+
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const DEFAULT_LAT = 36.12215;
+const DEFAULT_LNG = -115.16981;
+
+function num(v) {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+async function twc(path, key, lat, lng) {
+  try {
+    const params = new URLSearchParams({
+      geocode: `${lat.toFixed(4)},${lng.toFixed(4)}`,
+      format: "json",
+      units: "e",
+      language: "en-US",
+      apiKey: key,
+    });
+    const res = await fetch(`https://api.weather.com${path}?${params.toString()}`, {
+      headers: { "User-Agent": UA, Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+app.http("weather", {
+  methods: ["GET", "POST"],
+  authLevel: "anonymous",
+  handler: async (request) => {
+    const key = process.env.WEATHER_API_KEY || "";
+    if (!key) {
+      return {
+        jsonBody: { configured: false, ok: false, source: "The Weather Company" },
+        headers: { "Cache-Control": "private, no-store" },
+      };
+    }
+
+    let lat = Number(request.query.get("lat"));
+    let lng = Number(request.query.get("lng"));
+    if (request.method === "POST") {
+      try {
+        const body = await request.json();
+        if (typeof body.lat === "number") lat = body.lat;
+        if (typeof body.lng === "number") lng = body.lng;
+      } catch {
+        /* no usable body; fall through to defaults */
+      }
+    }
+    if (
+      !Number.isFinite(lat) || !Number.isFinite(lng) ||
+      lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)
+    ) {
+      lat = DEFAULT_LAT;
+      lng = DEFAULT_LNG;
+    }
+
+    const [cur, fc] = await Promise.all([
+      twc("/v3/wx/observations/current", key, lat, lng),
+      twc("/v3/wx/forecast/daily/5day", key, lat, lng),
+    ]);
+    if (!cur && !fc) {
+      return {
+        jsonBody: { configured: true, ok: false, source: "The Weather Company" },
+        headers: { "Cache-Control": "private, no-store" },
+      };
+    }
+
+    const current = cur
+      ? {
+          tempF: num(cur.temperature),
+          feelsLikeF: num(cur.temperatureFeelsLike),
+          phrase: String(cur.wxPhraseLong ?? cur.wxPhraseMedium ?? ""),
+          humidity: num(cur.relativeHumidity),
+          windMph: num(cur.windSpeed),
+          windDir: String(cur.windDirectionCardinal ?? ""),
+          uvIndex: num(cur.uvIndex),
+          asOf: String(cur.validTimeLocal ?? cur.obsTimeLocal ?? ""),
+        }
+      : null;
+
+    const days = [];
+    if (fc) {
+      const dp = (fc.daypart && fc.daypart[0]) || {};
+      const phrases = dp.wxPhraseLong || [];
+      const pops = dp.precipChance || [];
+      const dows = fc.dayOfWeek || [];
+      const dates = fc.validDateLocal || [];
+      const narratives = fc.narrative || [];
+      const calMax = fc.calendarDayTemperatureMax || [];
+      const calMin = fc.calendarDayTemperatureMin || [];
+      const tMax = fc.temperatureMax || [];
+      const tMin = fc.temperatureMin || [];
+      for (let i = 0; i < Math.min(5, dows.length); i++) {
+        const popPair = [pops[2 * i], pops[2 * i + 1]].filter(
+          (v) => typeof v === "number",
+        );
+        days.push({
+          dow: dows[i] || "",
+          date: dates[i] || "",
+          hiF: calMax[i] ?? tMax[i] ?? null,
+          loF: calMin[i] ?? tMin[i] ?? null,
+          phrase: phrases[2 * i] ?? phrases[2 * i + 1] ?? "",
+          precipChance: popPair.length ? Math.max(...popPair) : null,
+          narrative: narratives[i] || "",
+        });
+      }
+    }
+
+    return {
+      jsonBody: {
+        configured: true,
+        ok: Boolean(current || days.length),
+        source: "The Weather Company",
+        location: "Las Vegas, NV",
+        current,
+        days,
+        fetchedAt: new Date().toISOString(),
+      },
+      headers: { "Cache-Control": "public, max-age=600, stale-while-revalidate=1800" },
+    };
+  },
+});

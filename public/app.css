@@ -234,3 +234,13 @@ wa-switch:not(:defined), wa-details:not(:defined) { visibility: hidden; }
   /* Panel clears the tab bar, expanded and minimized */
   .omniagent-panel { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
+
+/* Weather card (Talk view) */
+.weather-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.weather-day { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.weather-day .wd-dow { font-weight: 600; font-size: 0.8rem; }
+.weather-day .wd-temps { font-size: 0.95rem; margin: 2px 0; }
+.weather-day .wd-phrase { font-size: 0.72rem; opacity: 0.75; line-height: 1.25; }
+.weather-day .wd-pop { font-size: 0.72rem; color: #7dd3fc; }
+#weather-now { font-size: 1.02rem; }
+@media (max-width: 480px) { .weather-days { gap: 5px; } .weather-day .wd-phrase { display: none; } }

@@ -13,7 +13,7 @@
  *
  * IMPORTANT: bump VERSION on every publish, or returning visitors keep
  * the previous build's cache-first assets. */
-const VERSION = "pc-20261127-1";
+const VERSION = "pc-20261127-2";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const TILES = `${VERSION}-tiles`;
@@ -40,7 +40,7 @@ const CDN_HOSTS = new Set([
   "fonts.gstatic.com",
 ]);
 const NEVER_CACHE = ["/api/token", "/api/intros", "/api/notes", "/api/session-webhook"];
-const SWR_API = ["/api/feed", "/api/buzz", "/api/geo"];
+const SWR_API = ["/api/feed", "/api/buzz", "/api/geo", "/api/weather"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
