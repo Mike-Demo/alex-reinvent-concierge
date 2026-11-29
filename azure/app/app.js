@@ -126,6 +126,7 @@ function dayTabs(el, current, onPick) {
   for (const d of DAYS) {
     const b = document.createElement("button");
     b.className = "day-tab" + (d.date === current ? " is-active" : "");
+    b.setAttribute("aria-pressed", String(d.date === current));
     b.textContent = d.label;
     b.addEventListener("click", () => onPick(d.date));
     el.appendChild(b);
@@ -136,6 +137,7 @@ function typeChips(el, current, onPick) {
   for (const [val, label] of TYPES) {
     const b = document.createElement("button");
     b.className = "type-chip" + (val === current ? " is-active" : "");
+    b.setAttribute("aria-pressed", String(val === current));
     b.textContent = label;
     b.addEventListener("click", () => onPick(val));
     el.appendChild(b);
