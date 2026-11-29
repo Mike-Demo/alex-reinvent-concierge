@@ -793,9 +793,11 @@ function findEvent(query) {
   const evs = state.catalog ? state.events.concat(state.catalog) : state.events;
   let hit = evs.find((e) => e.code && e.code.toLowerCase() === q);
   if (hit) return hit;
-  hit = evs.find((e) => e.name.toLowerCase() === q && e.lat != null) || evs.find((e) => e.name.toLowerCase() === q);
+  hit = evs.find((e) => e.name.toLowerCase() === q && e.lat != null);
   if (hit) return hit;
   hit = evs.find((e) => e.lat != null && (e.name.toLowerCase().includes(q) || q.includes(e.name.toLowerCase())));
+  if (hit) return hit;
+  hit = evs.find((e) => e.name.toLowerCase() === q);
   if (hit) return hit;
   hit = evs.find((e) => e.name.toLowerCase().includes(q) || q.includes(e.name.toLowerCase()));
   if (hit) return hit;
