@@ -793,7 +793,9 @@ function findEvent(query) {
   const evs = state.catalog ? state.events.concat(state.catalog) : state.events;
   let hit = evs.find((e) => e.code && e.code.toLowerCase() === q);
   if (hit) return hit;
-  hit = evs.find((e) => e.name.toLowerCase() === q);
+  hit = evs.find((e) => e.name.toLowerCase() === q && e.lat != null) || evs.find((e) => e.name.toLowerCase() === q);
+  if (hit) return hit;
+  hit = evs.find((e) => e.lat != null && (e.name.toLowerCase().includes(q) || q.includes(e.name.toLowerCase())));
   if (hit) return hit;
   hit = evs.find((e) => e.name.toLowerCase().includes(q) || q.includes(e.name.toLowerCase()));
   if (hit) return hit;
@@ -909,7 +911,7 @@ async function handleFilterAgenda(args) {
   let message = `The agenda on screen shows ${count} item(s) for ${dayName}${state.type ? " of type " + state.type : ""}.`;
   if (args.highlight) {
     if (target) {
-      setTimeout(() => { const card = findRenderedCard(target); if (card) flashHighlight(card); }, 500);
+      [450, 1100, 1900].forEach((ms) => setTimeout(() => { if (!document.querySelector(".is-highlighted")) { const card = findRenderedCard(target); if (card) flashHighlight(card); } }, ms));
       message += ` ${target.name} is highlighted in the agenda.`;
     } else {
       message += ` No agenda item matched "${args.highlight}".`;
