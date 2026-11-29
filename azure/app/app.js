@@ -92,6 +92,7 @@ function switchView(name) {
     v.classList.toggle("is-active", on);
   });
   if (name !== "talk" && !isDesktop()) setAlexMinimized(true, false);
+  if (name === "chat") setTimeout(scrollChatToBottom, 60);
   if (name === "map") {
     try { initMap(); setTimeout(() => map && map.invalidateSize(), 60); }
     catch (e) { console.error("[concierge] map init failed", e); }
@@ -916,9 +917,93 @@ async function handleFilterAgenda(args) {
   }
   return { ok: true, day: dayName, count, message };
 }
+// ------------------------------------------------ Chat history --------
+// One conversation, two ways in: spoken turns arrive as transcript
+// frames on the SDK data channel, typed turns go out as send_message
+// with role "user". Both are kept here, on this device only.
+const CHAT_KEY = "pc-chat-v1";
+let chatLog = [];
+try { chatLog = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch { chatLog = []; }
+if (!Array.isArray(chatLog)) chatLog = [];
+function saveChat() {
+  try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatLog.slice(-200))); } catch {}
+}
+function chatWhen(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function scrollChatToBottom() {
+  const thread = document.getElementById("chat-thread");
+  if (thread) thread.scrollTop = thread.scrollHeight;
+}
+function renderChat() {
+  const thread = document.getElementById("chat-thread");
+  if (!thread) return;
+  if (!chatLog.length) {
+    thread.innerHTML = `<p class="muted chat-empty">Nothing here yet. Say hello to Alex, or type a message below.</p>`;
+    return;
+  }
+  thread.innerHTML = chatLog
+    .map(
+      (m) => `<div class="chat-msg ${m.r === "user" ? "user" : "alex"}"><span class="chat-who">${m.r === "user" ? "You" : "Alex"}</span>${esc(m.t)}<span class="chat-when">${esc(chatWhen(m.at))}</span></div>`,
+    )
+    .join("");
+  scrollChatToBottom();
+}
+function appendChat(role, text, at) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  chatLog.push({ r: role, t: clean, at: at || new Date().toISOString() });
+  saveChat();
+  renderChat();
+}
+function captureTranscript(m) {
+  if (!m || m.type !== "message" || m.action !== "completed") return;
+  const text = String(m.content || "").trim();
+  if (!text) return; // empty user frame = recognition failed; skip
+  const at = m.timestamp ? new Date(m.timestamp).toISOString() : new Date().toISOString();
+  if (m.role === "assistant") {
+    appendChat("alex", text, at);
+  } else if (m.role === "user") {
+    // A typed message is rendered optimistically by sendChat; the
+    // server's echo of it lands here too, so drop the duplicate.
+    const last = chatLog[chatLog.length - 1];
+    if (last && last.r === "user" && last.t === text && Date.now() - new Date(last.at).getTime() < 30000) return;
+    appendChat("user", text, at);
+  }
+}
+function setChatHint(text) {
+  const hint = document.getElementById("chat-hint");
+  if (hint) hint.textContent = text || "";
+}
+function sendChat() {
+  const input = document.getElementById("chat-input");
+  const text = (input?.value || "").trim();
+  if (!text) return;
+  if (!omniInstance) {
+    setChatHint("Alex is offline right now. Tap Restart in her panel to bring her back, then send again.");
+    return;
+  }
+  appendChat("user", text);
+  input.value = "";
+  setChatHint("");
+  omniInstance.sendCommand({ type: "send_message", data: { role: "user", text, trigger_response: true, delay: false } });
+}
+{
+  const sendBtn = document.getElementById("chat-send-btn");
+  if (sendBtn) sendBtn.addEventListener("click", sendChat);
+  const input = document.getElementById("chat-input");
+  if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+  const talkBtn = document.getElementById("chat-talk-btn");
+  if (talkBtn) talkBtn.addEventListener("click", () => setAlexMinimized(false));
+  const clearBtn = document.getElementById("chat-clear-btn");
+  if (clearBtn) clearBtn.addEventListener("click", () => { chatLog = []; saveChat(); renderChat(); });
+}
+
 async function handleData(msg) {
   const ev = msg.event ?? msg.type;
   if (ev === "function_call_timeout") { console.warn("tool timeout", msg.data); return; }
+  if (ev === "message_received") { captureTranscript(msg.data && msg.data.message); return; }
   if (ev !== "function_implicitly_called") return;
   const { call_id, name, arguments: args } = msg.data || {};
   if (!call_id || !name || seenCalls.has(call_id)) return;
@@ -1072,6 +1157,7 @@ initAlex();
   }
   wireMemory();
   renderNotes();
+  renderChat();
   renderAgenda();
   renderNear();
   loadFeeds(); loadWeather();

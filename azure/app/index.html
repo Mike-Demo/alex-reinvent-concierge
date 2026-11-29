@@ -39,7 +39,8 @@
 </header>
 
 <nav class="view-nav" aria-label="Views">
-  <button data-view="talk" class="view-btn is-active"><i class="fa-sharp-duotone fa-solid fa-comments"></i><span>Talk to Alex</span></button>
+  <button data-view="talk" class="view-btn is-active"><i class="fa-sharp-duotone fa-solid fa-microphone"></i><span>Talk to Alex</span></button>
+  <button data-view="chat" class="view-btn"><i class="fa-sharp-duotone fa-solid fa-comments"></i><span>Chat</span></button>
   <button data-view="map" class="view-btn"><i class="fa-sharp-duotone fa-solid fa-map-location-dot"></i><span>Map</span></button>
   <button data-view="agenda" class="view-btn"><i class="fa-sharp-duotone fa-solid fa-calendar-days"></i><span>Agenda</span></button>
   <button data-view="near" class="view-btn"><i class="fa-sharp-duotone fa-solid fa-street-view"></i><span>Near me</span></button>
@@ -108,6 +109,26 @@
       <h3><i class="fa-sharp-duotone fa-solid fa-note-sticky"></i> Meeting notes</h3>
       <p id="notes-empty" class="muted">None yet. After you meet someone, tell Alex about it and ask her to log a note — it will appear here.</p>
       <ul id="notes-list"></ul>
+    </wa-card>
+  </section>
+
+  <!-- CHAT VIEW -->
+  <section class="view view-chat" data-view-panel="chat">
+    <wa-card class="info-card chat-card">
+      <div class="chat-head">
+        <h3><i class="fa-sharp-duotone fa-solid fa-comments"></i> Chat with Alex</h3>
+        <div class="chat-head-actions">
+          <wa-button id="chat-talk-btn" variant="brand" size="small">Talk to Alex</wa-button>
+          <wa-button id="chat-clear-btn" variant="neutral" size="small">Clear history</wa-button>
+        </div>
+      </div>
+      <div id="chat-thread" class="chat-thread" aria-live="polite"></div>
+      <div class="chat-composer">
+        <input id="chat-input" type="text" placeholder="Type a message to Alex\u2026" autocomplete="off" enterkeyhint="send">
+        <wa-button id="chat-send-btn" variant="brand">Send</wa-button>
+      </div>
+      <p id="chat-hint" class="muted"></p>
+      <p class="muted">Type or talk \u2014 both land in the same conversation with Alex, and everything shows up here. History is kept only on this device.</p>
     </wa-card>
   </section>
 
