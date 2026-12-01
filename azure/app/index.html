@@ -96,6 +96,18 @@ setTimeout(function () {
       <p class="muted" id="weather-src"></p>
     </wa-card>
 
+    <wa-card class="info-card alert-card" id="alerts-card" hidden>
+      <h3 id="alerts-title">Weather alerts</h3>
+      <div id="alerts-list"></div>
+      <p class="muted" id="alerts-src"></p>
+    </wa-card>
+
+    <wa-card class="info-card" id="history-card" hidden>
+      <h3 id="history-title">Recent weather</h3>
+      <div id="history-days" class="weather-days seven"></div>
+      <p class="muted" id="history-src"></p>
+    </wa-card>
+
     <wa-card class="info-card">
       <h3><i class="fa-sharp-duotone fa-solid fa-location-dot"></i> Location-aware help</h3>
       <p>Share your precise location and Alex answers with where you actually are — what's near you,
@@ -283,6 +295,6 @@ setTimeout(function () {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@touchcastllc/napster-companion-api@2/lib/index.standalone.js"></script>
 <script src="app.js"></script>
-<script src="https://cdn.patchstack.com/patchstack-widget.js" data-site-uuid="72313f98-24ba-4d46-8f93-f4df9845e16f" defer data-patchstack-connect-widget="true"></script>
+  <script src="https://cdn.patchstack.com/patchstack-widget.js" data-site-uuid="72313f98-24ba-4d46-8f93-f4df9845e16f" defer data-patchstack-connect-widget="true"></script>
 </body>
 </html>

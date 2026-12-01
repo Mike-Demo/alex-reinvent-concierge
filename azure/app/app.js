@@ -422,6 +422,74 @@ async function loadWeather() {
     /* weather is optional */
   }
 }
+async function loadAlerts() {
+  try {
+    const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
+    const res = await fetch("api/alerts" + loc);
+    const data = await res.json();
+    const card = document.getElementById("alerts-card");
+    const list = document.getElementById("alerts-list");
+    if (!card || !list) return;
+    const alerts = data.alerts || [];
+    if (!data.ok || !alerts.length) {
+      card.hidden = true;
+      return;
+    }
+    const title = document.getElementById("alerts-title");
+    if (title) {
+      title.textContent =
+        data.location === "Your location"
+          ? "Weather alerts near you"
+          : `Weather alerts · ${data.location}`;
+    }
+    list.innerHTML = alerts
+      .map((a) => {
+        const sev = String(a.severity || "Unknown").toLowerCase();
+        const until = a.expires
+          ? `<div class="alert-exp">Until ${esc(new Date(a.expires).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}</div>`
+          : "";
+        return `<div class="alert-item sev-${sev}"><div class="alert-event">${esc(a.event)}</div>${a.headline ? `<p class="alert-headline">${esc(a.headline)}</p>` : ""}${until}${a.description ? `<p class="alert-desc">${esc(a.description)}</p>` : ""}${a.instruction ? `<p class="alert-desc"><strong>What to do:</strong> ${esc(a.instruction)}</p>` : ""}</div>`;
+      })
+      .join("");
+    const src = document.getElementById("alerts-src");
+    if (src) src.textContent = "Live from the National Weather Service · updated " + new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    card.hidden = false;
+  } catch {
+    /* alerts are optional */
+  }
+}
+async function loadWeatherHistory() {
+  try {
+    const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
+    const res = await fetch("api/weather-history" + loc);
+    const data = await res.json();
+    const card = document.getElementById("history-card");
+    const days = document.getElementById("history-days");
+    if (!card || !days) return;
+    if (!data.ok || !(data.days || []).length) {
+      card.hidden = true;
+      return;
+    }
+    const title = document.getElementById("history-title");
+    if (title) {
+      title.textContent =
+        data.location === "Your location"
+          ? "Recent weather near you"
+          : `Recent weather · ${data.location}`;
+    }
+    days.innerHTML = data.days
+      .map((d) => {
+        const dow = new Date(d.date + "T12:00:00").toLocaleDateString([], { weekday: "short" });
+        return `<div class="weather-day"><div class="wd-dow">${esc(dow)}</div><div class="wd-temps">${d.hiF}° / ${d.loF}°</div>${d.precipIn != null ? `<div class="wd-pop">${d.precipIn > 0 ? d.precipIn + " in rain" : "No rain"}</div>` : ""}</div>`;
+      })
+      .join("");
+    const src = document.getElementById("history-src");
+    if (src) src.textContent = `Past 7 days · ${data.totalPrecipIn} in of rain total · ${data.source}`;
+    card.hidden = false;
+  } catch {
+    /* history is optional */
+  }
+}
 async function loadFeeds() {
   try {
     const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
@@ -526,7 +594,7 @@ function commitGpsLocation(s, announce) {
   markUser();
   renderAgenda();
   renderNear();
-  if (announce) loadFeeds(); loadWeather();
+  if (announce) loadFeeds(); loadWeather(); loadAlerts(); loadWeatherHistory();
 }
 function onGpsFix(pos) {
   const { latitude, longitude, accuracy } = pos.coords;
@@ -631,7 +699,7 @@ function setVenueLocation(v) {
   markUser();
   renderAgenda();
   renderNear();
-  loadFeeds(); loadWeather();
+  loadFeeds(); loadWeather(); loadAlerts(); loadWeatherHistory();
 }
 async function ipHint() {
   try {
@@ -1173,7 +1241,7 @@ function hideBootScreen() {
   renderChat();
   renderAgenda();
   renderNear();
-  loadFeeds(); loadWeather();
+  loadFeeds(); loadWeather(); loadAlerts(); loadWeatherHistory();
   setTimeout(loadCatalog, 2500); // idle preload of the full session catalog
   hideBootScreen();
 })();

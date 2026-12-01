@@ -76,6 +76,36 @@ async function twc(path: string, key: string, lat: number, lng: number): Promise
   }
 }
 
+const NWS_UA = "partnerships-concierge/1.0 (https://partnerships-concierge.space.fast; mdemop@mikedemo.com)";
+
+/** Active NWS alert names for the spoken summary (fail-silent, short timeout). */
+async function nwsAlertSummary(
+  lat: number,
+  lng: number,
+): Promise<Array<{ event: string; severity: string; expires: string }>> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(
+      `https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lng.toFixed(4)}`,
+      { headers: { "User-Agent": NWS_UA, Accept: "application/geo+json" }, signal: ctrl.signal },
+    );
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { features?: Array<{ properties?: Record<string, unknown> }> };
+    return (data.features ?? [])
+      .map((f) => f.properties ?? {})
+      .filter((p) => p.event)
+      .map((p) => ({
+        event: String(p.event),
+        severity: String(p.severity ?? "Unknown"),
+        expires: String(p.ends ?? p.expires ?? ""),
+      }));
+  } catch {
+    return [];
+  }
+}
+
 const handler = async (
   request: Request,
   context: { env: Record<string, unknown> },
@@ -109,9 +139,10 @@ const handler = async (
     lng = DEFAULT_LNG;
   }
 
-  const [cur, fc] = await Promise.all([
+  const [cur, fc, alerts] = await Promise.all([
     twc("/v3/wx/observations/current", key, lat, lng),
     twc("/v3/wx/forecast/daily/5day", key, lat, lng),
+    nwsAlertSummary(lat, lng),
   ]);
   if (!cur && !fc) {
     return Response.json(
@@ -169,6 +200,7 @@ const handler = async (
       location: locationLabel(lat, lng),
       current,
       days,
+      alerts,
       fetchedAt: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "public, max-age=600, stale-while-revalidate=1800" } },
