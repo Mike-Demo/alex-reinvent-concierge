@@ -393,6 +393,19 @@ function feedPostHtml(p) {
           <div class="fp-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">View post</a></div>
         </div>`;
 }
+function wxIcon(phrase) {
+  const p = String(phrase || "").toLowerCase();
+  if (/snow|flurr|blizzard|sleet|wintry/.test(p)) return "snowflake";
+  if (/thunder|storm/.test(p)) return "cloud-bolt";
+  if (/fog|haze|mist/.test(p)) return "cloud-fog";
+  if (/shower/.test(p)) return "cloud-showers-heavy";
+  if (/rain|drizzle/.test(p)) return "cloud-rain";
+  if (/partly|mostly sunny|mostly clear/.test(p)) return "cloud-sun";
+  if (/cloud|overcast/.test(p)) return "cloud";
+  if (/clear|sunny|fair/.test(p)) return "sun";
+  if (/wind/.test(p)) return "wind";
+  return "cloud-sun";
+}
 async function loadWeather() {
   try {
     const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
@@ -414,8 +427,8 @@ async function loadWeather() {
             ? "Las Vegas weather"
             : `${data.location} weather`;
     }
-    now.innerHTML = `<strong>${c.tempF}\u00b0F</strong> ${esc(c.phrase)} \u00b7 feels like ${c.feelsLikeF}\u00b0 \u00b7 humidity ${c.humidity}% \u00b7 wind ${esc(c.windDir)} ${c.windMph} mph`;
-    days.innerHTML = (data.days || []).map((d) => `<div class="weather-day"><div class="wd-dow">${esc(d.dow)}</div><div class="wd-temps">${d.hiF}\u00b0 / ${d.loF}\u00b0</div><div class="wd-phrase">${esc(d.phrase)}</div>${d.precipChance != null ? `<div class="wd-pop">${d.precipChance}% precip</div>` : ""}</div>`).join("");
+    now.innerHTML = `<i class="fa-sharp-duotone fa-solid fa-${wxIcon(c.phrase)} wx-now-icon"></i><strong>${c.tempF}\u00b0F</strong> ${esc(c.phrase)} \u00b7 feels like ${c.feelsLikeF}\u00b0 \u00b7 <i class="fa-sharp-duotone fa-solid fa-droplet"></i> ${c.humidity}% \u00b7 <i class="fa-sharp-duotone fa-solid fa-wind"></i> ${esc(c.windDir)} ${c.windMph} mph`;
+    days.innerHTML = (data.days || []).map((d) => `<div class="weather-day"><div class="wd-dow">${esc(d.dow)}</div><div class="wd-icon"><i class="fa-sharp-duotone fa-solid fa-${wxIcon(d.phrase)}"></i></div><div class="wd-temps">${d.hiF}\u00b0 / ${d.loF}\u00b0</div><div class="wd-phrase">${esc(d.phrase)}</div>${d.precipChance != null ? `<div class="wd-pop">${d.precipChance}% precip</div>` : ""}</div>`).join("");
     if (src) src.textContent = "Live from The Weather Company \u00b7 updated " + new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     card.hidden = false;
   } catch {
@@ -460,7 +473,7 @@ async function loadAlerts() {
         const until = a.expires
           ? `<div class="alert-exp">Until ${esc(new Date(a.expires).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}</div>`
           : "";
-        return `<div class="alert-item sev-${sev}"><div class="alert-event">${esc(a.event)}</div>${a.headline ? `<p class="alert-headline">${esc(a.headline)}</p>` : ""}${until}${a.description ? `<p class="alert-desc">${esc(a.description)}</p>` : ""}${a.instruction ? `<p class="alert-desc"><strong>What to do:</strong> ${esc(a.instruction)}</p>` : ""}</div>`;
+        return `<div class="alert-item sev-${sev}"><div class="alert-event"><i class="fa-sharp-duotone fa-solid fa-triangle-exclamation"></i>${esc(a.event)}</div>${a.headline ? `<p class="alert-headline">${esc(a.headline)}</p>` : ""}${until}${a.description ? `<p class="alert-desc">${esc(a.description)}</p>` : ""}${a.instruction ? `<p class="alert-desc"><strong>What to do:</strong> ${esc(a.instruction)}</p>` : ""}</div>`;
       })
       .join("");
     const src = document.getElementById("alerts-src");
@@ -508,7 +521,7 @@ async function loadWeatherHistory() {
     days.innerHTML = data.days
       .map((d) => {
         const dow = new Date(d.date + "T12:00:00").toLocaleDateString([], { weekday: "short" });
-        return `<div class="weather-day"><div class="wd-dow">${esc(dow)}</div><div class="wd-temps">${d.hiF}° / ${d.loF}°</div>${d.precipIn != null ? `<div class="wd-pop">${d.precipIn > 0 ? d.precipIn + " in rain" : "No rain"}</div>` : ""}</div>`;
+        return `<div class="weather-day"><div class="wd-dow">${esc(dow)}</div><div class="wd-temps">${d.hiF}° / ${d.loF}°</div>${d.precipIn != null ? `<div class="wd-pop">${d.precipIn > 0 ? `<i class="fa-sharp-duotone fa-solid fa-droplet"></i> ` + d.precipIn + " in rain" : "No rain"}</div>` : ""}</div>`;
       })
       .join("");
     const src = document.getElementById("history-src");

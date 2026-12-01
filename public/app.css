@@ -236,6 +236,10 @@ wa-switch:not(:defined), wa-details:not(:defined) { visibility: hidden; }
 }
 
 /* Weather card (Talk view) */
+.wx-now-icon { font-size: 1.35rem; margin-right: 6px; vertical-align: -2px; }
+.wd-icon { font-size: 1.05rem; margin: 2px 0; }
+.ac-event i { margin-right: 6px; }
+.alert-event i { margin-right: 6px; }
 .weather-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
 .weather-days.seven { grid-template-columns: repeat(7, 1fr); }
 .alert-callout { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgba(255, 84, 112, 0.65); background: rgba(255, 84, 112, 0.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
