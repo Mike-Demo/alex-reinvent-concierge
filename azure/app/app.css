@@ -238,6 +238,12 @@ wa-switch:not(:defined), wa-details:not(:defined) { visibility: hidden; }
 /* Weather card (Talk view) */
 .weather-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
 .weather-days.seven { grid-template-columns: repeat(7, 1fr); }
+.alert-callout { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgba(255, 84, 112, 0.65); background: rgba(255, 84, 112, 0.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
+.alert-callout[hidden] { display: none; }
+.ac-event { font-weight: 800; }
+.ac-headline { margin: 2px 0 0; font-size: 0.9rem; line-height: 1.35; }
+.ac-btn { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; background: #ff5470; color: #fff; cursor: pointer; }
+.ac-btn:active { transform: translateY(1px); }
 .alert-card { border: 1px solid rgba(255, 84, 112, 0.45); }
 .alert-item { border-left: 4px solid #ffb020; padding: 4px 0 4px 10px; margin: 10px 0; }
 .alert-item.sev-extreme, .alert-item.sev-severe { border-left-color: #ff5470; }

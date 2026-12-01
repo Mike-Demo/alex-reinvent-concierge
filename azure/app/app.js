@@ -422,6 +422,7 @@ async function loadWeather() {
     /* weather is optional */
   }
 }
+let topAlert = null;
 async function loadAlerts() {
   try {
     const loc = state.userLoc ? `?lat=${state.userLoc.lat}&lng=${state.userLoc.lng}` : "";
@@ -431,9 +432,20 @@ async function loadAlerts() {
     const list = document.getElementById("alerts-list");
     if (!card || !list) return;
     const alerts = data.alerts || [];
+    const callout = document.getElementById("alert-callout");
     if (!data.ok || !alerts.length) {
       card.hidden = true;
+      topAlert = null;
+      if (callout) callout.hidden = true;
       return;
+    }
+    topAlert = alerts[0];
+    if (callout) {
+      const ev = document.getElementById("ac-event");
+      const hl = document.getElementById("ac-headline");
+      if (ev) ev.textContent = alerts.length > 1 ? `${topAlert.event} +${alerts.length - 1} more alert${alerts.length > 2 ? "s" : ""}` : topAlert.event;
+      if (hl) hl.textContent = topAlert.headline || topAlert.description || "";
+      callout.hidden = false;
     }
     const title = document.getElementById("alerts-title");
     if (title) {
@@ -457,6 +469,22 @@ async function loadAlerts() {
   } catch {
     /* alerts are optional */
   }
+}
+function askAlexAboutAlert() {
+  const a = topAlert;
+  const text = a
+    ? `Tell me about the ${a.event} in effect for Las Vegas: what it means, when it expires, and what I should do.`
+    : "Are there any active weather alerts for Las Vegas right now?";
+  switchView("talk");
+  setAlexMinimized(false, false);
+  if (!omniInstance) {
+    setChatHint("Alex is offline right now. Tap Restart in her panel to bring her back, then ask about the alert.");
+    const panel = document.getElementById("omniagent-panel");
+    if (panel) flashHighlight(panel, false);
+    return;
+  }
+  appendChat("user", text);
+  omniInstance.sendCommand({ type: "send_message", data: { role: "user", text, trigger_response: true, delay: false } });
 }
 async function loadWeatherHistory() {
   try {
@@ -1072,6 +1100,10 @@ function sendChat() {
   if (talkBtn) talkBtn.addEventListener("click", () => setAlexMinimized(false));
   const clearBtn = document.getElementById("chat-clear-btn");
   if (clearBtn) clearBtn.addEventListener("click", () => { chatLog = []; saveChat(); renderChat(); });
+}
+{
+  const askBtn = document.getElementById("ac-ask-btn");
+  if (askBtn) askBtn.addEventListener("click", askAlexAboutAlert);
 }
 
 async function handleData(msg) {
